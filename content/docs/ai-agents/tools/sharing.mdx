@@ -182,7 +182,7 @@ None.
 
 ## `comment_on_video`
 
-**Pro.** Changes something. Posts a comment as the user. Everyone who can watch the video sees it. Pass the comment exactly as the user approved it.
+**Pro.** Changes something. Posts a comment as the user. Everyone who can watch the video sees it. Pass the comment exactly as the user approved it. replyTo (a comment id from get_video_activity) answers that comment in its thread; atSeconds pins it to a moment of the video.
 
 **Parameters**
 
@@ -190,6 +190,8 @@ None.
 | --- | --- | --- | --- |
 | `videoId` | string | yes | The video's id (videoId from list_videos). |
 | `body` | string | yes | The comment text. |
+| `replyTo` | string | no | A comment id to answer, from get_video_activity. |
+| `atSeconds` | number | no | The moment it is about, in seconds of the video as it plays. |
 
 
 **Returns** `comment`.

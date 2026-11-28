@@ -82,14 +82,16 @@ None.
 | `hidden` | boolean | no | true takes the camera off the video. |
 | `mirror` | boolean | no |  |
 | `spot` | "tl", "tc", "tr", "bl", "bc", "br" | no | Where it sits: a corner, or the middle of the top or bottom edge (t/b, l/c/r). |
-| `shape` | "circle", "square", "wide", "tall", "full" | no | "tall" stands beside the picture at full height; "full" fills the canvas. |
-| `size` | number | no | Its height as a percentage of the canvas's shorter side, 10 to 60 (a tall one's width). |
+| `shape` | "circle", "square", "wide", "tall", "full" | no | "tall" shares the canvas: beside the picture at full height, or on a 9:16 video stacked across the bottom (the top at a t spot) with the picture above; "full" fills the canvas. |
+| `size` | number | no | Its height as a percentage of the canvas's shorter side, 10 to 60 (a tall one's width; stacked on 9:16, its share of the height). |
 | `zoomSize` | number | no | Its size while a zoom is closed in, as a percentage of size, 0 to 100. |
 | `radius` | number | no | How round the corners of a shape other than circle are, 0 to 100. |
 | `shadow` | number | no | 0 to 100. |
 | `zoom` | number | no | How close the card looks into the camera video, 1 to 3. |
 | `x` | number | no | What the card shows: the centre, across the camera video, 0 to 1. |
 | `y` | number | no | The centre down the camera video, 0 to 1. |
+| `popOut` | boolean | no | true: the person stands out of the top of the card, over its edge (not for shape full). Needs the camera's cut-out, which the editor prepares on the user's device, or a green screen. |
+| `color` | object | no | Corrects the camera's picture, e.g. a webcam that is too dark or has a colour cast; 0 is as recorded. Only what is passed changes. |
 
 
 **Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `frame`, `camera`, `cursor`, `viewUrl` (The video's page on recordful.app), `editUrl` (Where the user edits it).
@@ -105,7 +107,7 @@ None.
 | `videoId` | string | yes | The video's id (videoId from list_videos). |
 | `expectedVersion` | string | no | The version get_timeline gave. |
 | `effect` | "none", "circle", "ripple", "pressure" | no |  |
-| `sound` | "none", "mouse-1", "mouse-2", "mouse-3", "mouse-4", "bubble-tap", "lift", "lull", "off" | no | The click sound: none, or mouse-1 (Mouse), mouse-2 (Mouse 2), mouse-3 (Mouse 3), mouse-4 (Mouse 4), bubble-tap (Plop), lift (Wisp), lull (Lull), off (Hush). |
+| `sound` | "none", "mouse-1", "mouse-2", "mouse-3", "mouse-4", "bubble-tap", "lift", "lull", "off", "swoosh", "pop", "spring", "snap", "success", "glass", "drop", "ping" | no | The click sound: none, or mouse-1 (Mouse), mouse-2 (Mouse 2), mouse-3 (Mouse 3), mouse-4 (Mouse 4), bubble-tap (Plop), lift (Wisp), lull (Lull), off (Hush), swoosh (Swoosh), pop (Pop), spring (Spring), snap (Snap), success (Success), glass (Glass), drop (Drop), ping (Ping). |
 | `soundVolume` | number | no | 0 to 100. |
 
 
