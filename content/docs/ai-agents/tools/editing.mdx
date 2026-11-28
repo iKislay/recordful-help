@@ -22,7 +22,7 @@ Read how a video is edited and change it in one atomic batch. 2 tools.
 
 ## `apply_video_edits`
 
-**Pro.** Changes something. Apply 1 to 200 edits to a Recordful video in one call, in order, each on the edit the one before left: cut_range, split_clip, reorder_clip, delete_clip, duplicate_clip, set_clip_speed, set_clip_transition, cut_words, add_zoom, update_zoom, remove_zoom, remove_silences, remove_zooms, generate_auto_zooms, add_shape, update_shape, remove_shape, add_mask, update_mask, remove_mask, set_watermark, remove_captions, set_caption_style, add_captions, update_transcript_words, remove_fillers, set_frame, set_background, set_aspect_ratio, set_camera, set_cursor_effects, set_volumes, set_voice_enhancement, mute_range, unmute_range, make_motion, edit_motion_doc, remove_motion, add_video_effect, edit_video_effect, remove_video_effect, set_camera_background. All or nothing: one invalid operation (invalid_argument names it) and nothing applies. Times are seconds of the video as it plays now (get_timeline), so after a cut_range later times move earlier. Pass expectedVersion from get_timeline to apply only to the edit you read (required with ops that name a clip or zoom by index); edit_conflict means it changed meanwhile (the person may be editing it) and nothing applied: read it again and retry. The recording's files never change, so every edit can be undone in the editor. Only the person who recorded it, or the workspace owner, can.
+**Pro.** Changes something. Apply 1 to 200 edits to a Recordful video in one call, in order, each on the edit the one before left: cut_range, split_clip, reorder_clip, delete_clip, duplicate_clip, set_clip_speed, ramp_speed, set_clip_transition, cut_words, add_zoom, update_zoom, remove_zoom, remove_silences, remove_zooms, generate_auto_zooms, add_shape, update_shape, remove_shape, add_mask, update_mask, remove_mask, set_watermark, remove_captions, set_caption_style, add_captions, update_transcript_words, remove_fillers, set_frame, set_background, set_aspect_ratio, set_camera, set_cursor_effects, set_volumes, set_voice_enhancement, mute_range, unmute_range, make_motion, edit_motion_doc, remove_motion, add_video_effect, edit_video_effect, remove_video_effect, set_camera_background. All or nothing: one invalid operation (invalid_argument names it) and nothing applies. Times are seconds of the video as it plays now (get_timeline), so after a cut_range later times move earlier. Pass expectedVersion from get_timeline to apply only to the edit you read (required with ops that name a clip or zoom by index); edit_conflict means it changed meanwhile (the person may be editing it) and nothing applied: read it again and retry. The recording's files never change, so every edit can be undone in the editor. Only the person who recorded it, or the workspace owner, can.
 
 **Parameters**
 
@@ -85,6 +85,16 @@ Play a clip faster or slower, 0.25 to 24 times as recorded; 1 is as recorded. A 
 | --- | --- | --- | --- |
 | `index` | integer | yes | The clip: its index in list_clips or get_timeline, from 0. |
 | `speed` | number | yes | How many times as fast, 0.25 to 24. |
+
+#### `ramp_speed`
+
+Speed up a stretch smoothly and back down: from start to end (seconds as played, inside one clip, at least 1.4 s) it ramps in steps to top times as fast (0.25 to 24) and back. It becomes five clips; sped-up clips play without sound.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `start` | number | yes | Where the ramp starts, in seconds of the video as it plays now. |
+| `end` | number | yes | Where it ends. |
+| `top` | number | yes | How many times as fast at its fastest, like 4. |
 
 #### `set_clip_transition`
 
@@ -346,14 +356,16 @@ Change how the camera is laid over the picture for the whole video, as the edito
 | `hidden` | boolean | no | true takes the camera off the video. |
 | `mirror` | boolean | no |  |
 | `spot` | "tl", "tc", "tr", "bl", "bc", "br" | no | Where it sits: a corner, or the middle of the top or bottom edge (t/b, l/c/r). |
-| `shape` | "circle", "square", "wide", "tall", "full" | no | "tall" stands beside the picture at full height; "full" fills the canvas. |
-| `size` | number | no | Its height as a percentage of the canvas's shorter side, 10 to 60 (a tall one's width). |
+| `shape` | "circle", "square", "wide", "tall", "full" | no | "tall" shares the canvas: beside the picture at full height, or on a 9:16 video stacked across the bottom (the top at a t spot) with the picture above; "full" fills the canvas. |
+| `size` | number | no | Its height as a percentage of the canvas's shorter side, 10 to 60 (a tall one's width; stacked on 9:16, its share of the height). |
 | `zoomSize` | number | no | Its size while a zoom is closed in, as a percentage of size, 0 to 100. |
 | `radius` | number | no | How round the corners of a shape other than circle are, 0 to 100. |
 | `shadow` | number | no | 0 to 100. |
 | `zoom` | number | no | How close the card looks into the camera video, 1 to 3. |
 | `x` | number | no | What the card shows: the centre, across the camera video, 0 to 1. |
 | `y` | number | no | The centre down the camera video, 0 to 1. |
+| `popOut` | boolean | no | true: the person stands out of the top of the card, over its edge (not for shape full). Needs the camera's cut-out, which the editor prepares on the user's device, or a green screen. |
+| `color` | object | no | Corrects the camera's picture, e.g. a webcam that is too dark or has a colour cast; 0 is as recorded. Only what is passed changes. |
 
 #### `set_cursor_effects`
 
@@ -362,7 +374,7 @@ Change what the recorded clicks show and sound like, for the whole video. Only w
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `effect` | "none", "circle", "ripple", "pressure" | no |  |
-| `sound` | "none", "mouse-1", "mouse-2", "mouse-3", "mouse-4", "bubble-tap", "lift", "lull", "off" | no | The click sound: none, or mouse-1 (Mouse), mouse-2 (Mouse 2), mouse-3 (Mouse 3), mouse-4 (Mouse 4), bubble-tap (Plop), lift (Wisp), lull (Lull), off (Hush). |
+| `sound` | "none", "mouse-1", "mouse-2", "mouse-3", "mouse-4", "bubble-tap", "lift", "lull", "off", "swoosh", "pop", "spring", "snap", "success", "glass", "drop", "ping" | no | The click sound: none, or mouse-1 (Mouse), mouse-2 (Mouse 2), mouse-3 (Mouse 3), mouse-4 (Mouse 4), bubble-tap (Plop), lift (Wisp), lull (Lull), off (Hush), swoosh (Swoosh), pop (Pop), spring (Spring), snap (Snap), success (Success), glass (Glass), drop (Drop), ping (Ping). |
 | `soundVolume` | number | no | 0 to 100. |
 
 #### `set_volumes`
@@ -406,7 +418,7 @@ Take one muted stretch off, named by its index in get_audio's muted.
 
 #### `make_motion`
 
-Make a graphic from motion document commands and put it on the video as a motion layer from start to end (it runs longer if its parts need it). Times inside commands are seconds from the layer's start: a word said at 12.4 s in a layer starting at 11.9 s is at 0.5. Graphic commands (x, y, sizes in canvas pixels; the canvas is the video's shape, its size in list_motion; colours #rrggbb): - add_chart &#123;type: bar|column|line|area|pie|donut|stat|progress|comparison, items:[&#123;label, value&#125;], title?, highlight? (label; null for none), format? &#123;prefix, suffix, decimals&#125;, accent?, theme? dark|light, background? (false floats it over the video), steps?&#125; - add_diagram &#123;type: flowchart|pipeline|timeline|cycle, text: "Record -> Trim -> Share" (flowchart: "Valid? -yes-> Save" labels an arrow, one chain a line), title?, accent?, background?, steps?&#125; - add_title &#123;text, style: slam|knockout, x?, y?, color?&#125;. Knockout letters are filled with the video: pass blend "knockout". - add_kinetic_words &#123;words:[&#123;text, at&#125;], color?, background? (a colour behind them)&#125;: words that land one at a time round the speaker. - add_hud &#123;text? ("REC"), label?, color?, grid?, scan?&#125;: corner ticks and a status line over the picture. - add_arrow &#123;from:[x,y], to:[x,y], label?, curve?, color?&#125;; add_highlight &#123;x, y, width?, height?, shape: circle|box, label?, dim?&#125;: point at or circle something on screen. - add_icon &#123;name (a lucide icon, see list_motion_options), x?, y?, size?, color?, in?&#125;; add_illustration &#123;parts:[icon names], highlight?&#125;; add_logo &#123;text, style?&#125;. - Low level: add_layer &#123;layer:&#123;type: text|shape|path|image|group, ...&#125;&#125;, update_layer &#123;id, set&#125;, remove_layer &#123;id&#125;, add_keyframes &#123;id, property, keyframes:[&#123;t, v&#125;]&#125;, animate_text, add_effect, set_canvas &#123;background&#125;. Charts and diagrams sit on a full-frame card that hides the video unless background is false. steps lands each bar or diagram node on the word that names it: one time per item, in order, seconds from the layer's start. When the items are said, always pass steps. The canvas is 1920 by 1080. To point at something on screen, see it first with get_video_frame (its pixels times 1920 / its width are canvas pixels, taking the recording as filling the canvas). The speaker's head can't be found here, so a title with depth behind and no x, y sits a third of the way down; a behind title shows once the editor has prepared the camera's cut-out, the next time the video is opened in it. Chrome plays it at once; for Safari and Firefox viewers the editor bakes it into pictures the next time the video is opened in it on recordful.app.
+Make a graphic from motion document commands and put it on the video as a motion layer from start to end (it runs longer if its parts need it). Times inside commands are seconds from the layer's start: a word said at 12.4 s in a layer starting at 11.9 s is at 0.5. Graphic commands (x, y, sizes in canvas pixels; the canvas is the video's shape, its size in list_motion; colours #rrggbb): - add_chart &#123;type: bar|column|line|area|pie|donut|stat|progress|comparison, items:[&#123;label, value&#125;], title?, highlight? (label; null for none), format? &#123;prefix, suffix, decimals&#125;, accent?, theme? dark|light, background? (false floats it over the video), steps?&#125; - add_diagram &#123;type: flowchart|pipeline|timeline|cycle, text: "Record -> Trim -> Share" (flowchart: "Valid? -yes-> Save" labels an arrow, one chain a line), title?, accent?, background?, steps?&#125; - add_title &#123;text, style: slam|knockout|glitch|neon|gold|tilt, x?, y?, color?&#125;. Knockout letters are filled with the video: pass blend "knockout". glitch tears it with red and cyan copies, neon glows in color and flickers on, gold is metal letters, tilt flies in tilted back in 3D. - add_kinetic_words &#123;words:[&#123;text, at&#125;], color?, background? (a colour behind them)&#125;: words that land one at a time round the speaker. - add_hud &#123;text? ("REC"), label?, color?, grid?, scan?&#125;: corner ticks and a status line over the picture. - add_slide &#123;title, points? (up to 6), theme?: dark|light|brand, accent?, step?&#125;: an animated slide, points coming in one by one; time step to when each is said. - add_moving_shot &#123;src (a screenshot data URL the person gave), move?: tilt|pan|zoom|float, focus?: [x, y] fractions, background?&#125;: a still made into a moving product shot. - add_animated_background &#123;style: aurora|blobs|grid, colors?: [ground, one, two]&#125;: a background that keeps moving, for b-roll; put it first. - add_glass &#123;text?, x?, y?, width?, height?, tint?&#125;: a liquid-glass card the video shows through. - add_brand_wipe &#123;color?, accent?, logo? (data URL), direction?: left|right|up|down&#125;: two panels in the brand's colours sweep over a cut; centre it on the cut. - add_before_after &#123;before, after (data URLs of pictures the person gave), labels?: [a, b]&#125;: the after picture wipes across the before one. - An image layer takes feather (pixels) to fade its edges into the video. - add_slideshow &#123;photos: [data URLs the person gave], each? (seconds), drift? (Ken Burns, on), captions?&#125;: photos crossfading, each slowly zooming and drifting; music goes under it from the Audio panel. - add_arrow &#123;from:[x,y], to:[x,y], label?, curve?, color?&#125;; add_highlight &#123;x, y, width?, height?, shape: circle|box, label?, dim?&#125;: point at or circle something on screen. - add_icon &#123;name (a lucide icon, see list_motion_options), x?, y?, size?, color?, in?&#125;; add_illustration &#123;parts:[icon names], highlight?&#125;; add_logo &#123;text, style?&#125;. - Low level: add_layer &#123;layer:&#123;type: text|shape|path|image|group, ...&#125;&#125;, update_layer &#123;id, set&#125;, remove_layer &#123;id&#125;, add_keyframes &#123;id, property, keyframes:[&#123;t, v&#125;]&#125;, animate_text, add_effect, set_canvas &#123;background&#125;. Charts and diagrams sit on a full-frame card that hides the video unless background is false. steps lands each bar or diagram node on the word that names it: one time per item, in order, seconds from the layer's start. When the items are said, always pass steps. The canvas is 1920 by 1080. To point at something on screen, see it first with get_video_frame (its pixels times 1920 / its width are canvas pixels, taking the recording as filling the canvas). The speaker's head can't be found here, so a title with depth behind and no x, y sits a third of the way down; a behind title shows once the editor has prepared the camera's cut-out, the next time the video is opened in it. Chrome plays it at once; for Safari and Firefox viewers the editor bakes it into pictures the next time the video is opened in it on recordful.app.
 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
@@ -442,7 +454,7 @@ A look over a stretch of the video: black and white, warm, cool, cinematic, high
 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `kind` | "bw", "warm", "cool", "cinematic", "contrast", "vintage", "duotone", "glow", "vignette", "blur", "grain", "glitch" | yes | bw is black and white. |
+| `kind` | "bw", "warm", "cool", "cinematic", "contrast", "vintage", "duotone", "glow", "vignette", "blur", "grain", "glitch", "film", "paint" | yes | bw is black and white; film is old film (sepia, flicker, scratches); paint is an oil painting look. |
 | `amount` | number | no | How strong, 0 to 100. Leave out for the usual. |
 | `target` | "frame", "screen", "camera" | no | frame (the usual) is the whole picture; screen the recording alone; camera the speaker's bubble alone. |
 | `colors` | string[] | no | For duotone: two #rrggbb colours, dark then light. |
@@ -456,7 +468,7 @@ Change a video effect. Only what you pass changes.
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `effect` | integer | yes | The effect's number, as list_motion lists it. |
-| `kind` | "bw", "warm", "cool", "cinematic", "contrast", "vintage", "duotone", "glow", "vignette", "blur", "grain", "glitch" | no | bw is black and white. |
+| `kind` | "bw", "warm", "cool", "cinematic", "contrast", "vintage", "duotone", "glow", "vignette", "blur", "grain", "glitch", "film", "paint" | no | bw is black and white; film is old film (sepia, flicker, scratches); paint is an oil painting look. |
 | `amount` | number | no | How strong, 0 to 100. Leave out for the usual. |
 | `target` | "frame", "screen", "camera" | no | frame (the usual) is the whole picture; screen the recording alone; camera the speaker's bubble alone. |
 | `colors` | string[] | no | For duotone: two #rrggbb colours, dark then light. |
@@ -473,7 +485,7 @@ Take a video effect off. The effects after it are numbered one lower.
 
 #### `undefined`
 
-Change what shows behind the person in the camera, for the whole video, with no green screen: none is the camera as recorded, remove shows what is under the camera instead, blur blurs it, color fills it, image puts one of the editor's 12 pictures behind them. Needs the camera recorded as its own file. The first time, the editor prepares the camera's cut-out on this computer, which takes a while; the reply says how far along it is. Here it is saved for the editor: the cut-out any background but none needs is prepared the next time the video is opened in the editor on recordful.app, and until it is ready the camera shows as recorded.
+Change what shows behind the person in the camera, for the whole video, with no green screen: none is the camera as recorded, remove shows what is under the camera instead, blur blurs it, color fills it, image puts one of the editor's 12 pictures behind them. Needs the camera recorded as its own file. The first time, the editor prepares the camera's cut-out on this computer, which takes a while; the reply says how far along it is. Here it is saved for the editor: the cut-out any background but none needs is prepared on the user's device the next time the video is opened in the editor on recordful.app, and until it is ready the camera shows as recorded; the answer's cameraCutout says whether it is ready yet.
 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
