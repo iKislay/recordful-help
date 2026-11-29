@@ -50,7 +50,7 @@ Your AI opens its own tab to work in, so browsing, clicking, typing and screensh
 
 ## Desktop screenshots
 
-1. Open the desktop app's **Settings → AI agents** and turn on **Let AI agents take screenshots**. It's off until you do, and turning it on is the one-time allow.
+1. Open the desktop app's **Settings → AI agents** and turn on **Let AI agents screenshot and record** (called **Let AI agents take screenshots** before desktop 2.7). It's off until you do, and turning it on is the one-time allow.
 2. Keep the desktop app running and ask your AI for a screenshot of a window, a monitor or the whole screen.
 
 Each screenshot shows a notification naming the AI that took it, and opens in the app's editor. No image goes back to your AI.
@@ -65,5 +65,16 @@ For the AI, `take_screenshot` takes these extra options:
 | `look` | A look to apply, such as `"3d"` |
 
 A new tool, `list_windows`, lists the windows your AI can pick from. On the command line: `recordful-mcp screenshot --source window --window Figma` and `recordful-mcp windows` (see [Command line](/docs/ai-agents/cli)).
+
+## Desktop recordings
+
+With desktop app 2.7 and recordful-mcp 2.1 or newer, the same switch lets your AI record your screen or one window, in any app. Ask it to "record my Figma window" or "record my second monitor".
+
+- It records with the app's saved settings (microphone, camera, countdown), with no icon click.
+- A notification names the AI when it starts, and the video opens in the app's editor when it stops.
+- Your AI can pause, resume and stop the recording. Markers are for Chrome recordings only.
+- Your AI can't click inside other apps, so you do the walkthrough while it records. In Chrome, it can still drive the page itself.
+
+For the AI, `start_recording` takes `source` (`"screen"` or `"window"`), `window` and `display`, the same as `take_screenshot`. On the command line: `recordful-mcp start --source window --window Figma`, then `recordful-mcp stop --desktop`.
 
 See [Workflows](/docs/ai-agents/workflows) for things to ask, and [Safety and troubleshooting](/docs/ai-agents/safety) for what the AI can and cannot do, and fixes for common problems.
