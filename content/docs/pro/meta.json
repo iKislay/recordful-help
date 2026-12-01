@@ -1,12 +1,12 @@
 {
-  "title": "Accounts and Pro",
+  "title": "Sharing, account and Pro",
   "pages": [
+    "share-links",
     "free-vs-pro",
+    "ai-credits",
     "login",
     "storage",
-    "share-links",
     "loom-import",
-    "contact",
-    "ai-credits"
+    "contact"
   ]
 }

@@ -11,7 +11,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <DocsLayout
       tree={source.pageTree}
       nav={{
-        title: "Recordful Help",
+        title: (
+          <>
+            <img src="/logo-mark.svg" alt="" width={22} height={22} />
+            Recordful Help
+          </>
+        ),
         children: (
           <a
             href="https://recordful.app/blog"

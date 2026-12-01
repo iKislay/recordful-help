@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Recordful Help",
   },
   description:
-    "How to record, edit, export and troubleshoot Recordful, the free private screen recorder for Chrome.",
+    "How to record, screenshot, edit and share with Recordful's Chrome extension, desktop app, editor and AI agents.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

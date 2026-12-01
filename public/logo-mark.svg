@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <radialGradient id="rfGrad" gradientUnits="userSpaceOnUse" cx="10.33" cy="0.13" r="29.36">
+      <stop offset="0.0000" stop-color="#FC7B20"/>
+      <stop offset="0.2188" stop-color="#FC7C21"/>
+      <stop offset="0.2812" stop-color="#FC6A2B"/>
+      <stop offset="0.3438" stop-color="#FC503F"/>
+      <stop offset="0.4062" stop-color="#FC3969"/>
+      <stop offset="0.4688" stop-color="#F931A9"/>
+      <stop offset="0.5312" stop-color="#E537DF"/>
+      <stop offset="0.5938" stop-color="#B542F8"/>
+      <stop offset="0.6562" stop-color="#844BFB"/>
+      <stop offset="0.7188" stop-color="#6253FA"/>
+      <stop offset="0.7812" stop-color="#5552FA"/>
+      <stop offset="0.8438" stop-color="#6943FA"/>
+      <stop offset="0.9062" stop-color="#8535FA"/>
+      <stop offset="1.0000" stop-color="#8A34FA"/>
+    </radialGradient>
+  </defs>
+  <path d="M0.21,6.40A3.08,3.08 0 0 1 4.70,2.80L26.25,15.62A2.22,2.22 0 0 1 25.30,19.73L17.29,20.42A4.13,4.13 0 0 0 13.81,22.99L11.79,28.00A2.40,2.40 0 0 1 7.29,27.86L0.21,6.40Z" fill="url(#rfGrad)"/>
+</svg>

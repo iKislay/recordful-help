@@ -36,9 +36,17 @@ the same position. Sizes: screenshots 1280x800 to match the store set.
 
 ## Content map
 
-`content/docs/`: getting-started (install, requirements, permissions,
-camera-mic, whats-new), recording (modes, audio, toolbar, countdown-alarm,
-camera-effects, limits), editing (trim-cut-mute, crop, audio-tracks, export,
-five-minute-limit, drive-save), desktop (screenshots), troubleshooting (memory-limit,
-recording-stopped, unsupported-tab, recovery, offline), pro (free-vs-pro,
-login, storage, share-links, contact).
+`content/docs/` is grouped by product. `index.mdx` is the Start here page;
+each product folder opens with an `index.mdx` overview whose table says what
+works in the Chrome extension, the desktop app or recordful.app. Keep those
+tables in step when a feature ships on another app.
+
+- `getting-started/` Get started: install (extension), install-desktop, requirements, permissions, camera-mic, whats-new
+- `recording/` Screen recorder: modes (extension), desktop, audio, camera, toolbar, countdown, markers, limits
+- `screenshots/` Screenshots: chrome, desktop
+- `editing/` Recordful editor, grouped by task in `meta.json`
+- `ai-agents/` AI agents
+- `pro/` Sharing, account and Pro
+- `troubleshooting/`
+
+Moved pages get a permanent redirect in `next.config.mjs`.

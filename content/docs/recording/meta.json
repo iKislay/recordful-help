@@ -1,11 +1,14 @@
 {
-  "title": "Recording",
+  "title": "Screen recorder",
   "pages": [
+    "index",
     "modes",
+    "desktop",
     "audio",
     "toolbar",
     "countdown-alarm",
     "camera-effects",
+    "markers",
     "limits"
   ]
 }

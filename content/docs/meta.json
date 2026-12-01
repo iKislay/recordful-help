@@ -1,12 +1,13 @@
 {
   "title": "Help",
   "pages": [
+    "index",
     "getting-started",
     "recording",
+    "screenshots",
     "editing",
-    "desktop",
     "ai-agents",
-    "troubleshooting",
-    "pro"
+    "pro",
+    "troubleshooting"
   ]
 }

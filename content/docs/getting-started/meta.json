@@ -1,7 +1,8 @@
 {
-  "title": "Getting started",
+  "title": "Get started",
   "pages": [
     "install",
+    "install-desktop",
     "requirements",
     "permissions",
     "camera-mic",

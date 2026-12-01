@@ -1,10 +1,16 @@
 ---
 title: Record computer audio
-description: How to include tab or system audio, and the macOS limitation.
+description: "How to include tab or system audio in the Chrome extension and the desktop app, and the macOS limitation in Chrome."
 ---
+
+## In the Chrome extension
 
 - **Tab recording:** enable "Include system audio" in the popup, and in the Chrome picker tick "Also share tab audio".
 - **Screen recording:** enable "Share system audio" in the Chrome picker. If the option is missing, update Chrome or switch to Tab recording.
 - **macOS:** only tab audio can be captured. Select the Chrome Tab option and make sure tab audio sharing is on.
 
 If the popup warns you to switch modes, follow it: that page only exposes audio to one capture path. Push-to-talk is in the popup options when you want the mic off except while held.
+
+## In the desktop app
+
+Turn on **System audio** in the toolbar's **Recording options**. It records the sound of your whole computer, on a Mac too. If it isn't available for what you picked, Recordful says so and records without it. See [Record with the desktop app](/docs/recording/desktop).
