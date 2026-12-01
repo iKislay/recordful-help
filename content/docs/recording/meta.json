@@ -1,6 +1,7 @@
 {
-  "title": "Recording",
+  "title": "Screen recorder",
   "pages": [
+    "index",
     "modes",
     "desktop",
     "audio",
