@@ -13,9 +13,11 @@
     "camera",
     "camera-background",
     "masks",
+    "watermark",
     "crop",
     "add-clips",
     "audio-tracks",
+    "shortcuts",
     "export",
     "five-minute-limit",
     "drive-save"
