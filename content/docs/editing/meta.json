@@ -1,22 +1,28 @@
 {
-  "title": "Editing and exporting",
+  "title": "Recordful editor",
   "pages": [
-    "agent",
+    "index",
+    "---Cut and arrange---",
     "trim-cut-mute",
     "transcript",
-    "captions",
-    "voice-eq",
-    "shapes",
+    "add-clips",
+    "crop",
     "presets-transitions",
-    "motion",
+    "---Camera and visuals---",
     "camera",
     "camera-background",
+    "shapes",
     "masks",
-    "crop",
-    "add-clips",
+    "motion",
+    "---Sound and words---",
+    "captions",
+    "voice-eq",
     "audio-tracks",
+    "---AI---",
+    "agent",
+    "---Export and save---",
     "export",
-    "five-minute-limit",
-    "drive-save"
+    "drive-save",
+    "five-minute-limit"
   ]
 }
