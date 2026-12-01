@@ -27,6 +27,7 @@ Looking for the AI that edits inside Recordful's editor? That's the [Recordful A
 | Drive the page | Navigate, read the page, click, type, press keys, scroll, wait, screenshot | Free and Pro |
 | Take a screenshot | A Recordful screenshot of the tab (what's showing, or the whole page), opened in the screenshot editor in your usual look, or in 3D or another look when you ask | Free and Pro |
 | Screenshot your computer | With the desktop app: the whole screen, one window or an area, opened in the app's editor | Free and Pro |
+| Narrate | With the desktop app: make a voiceover from text and place it in your open project | Free and Pro (AI credits) |
 | Share | Upload a recording and return the link | Pro |
 | Understand | Read back what was said (text or VTT) | Pro |
 | Find videos | List your videos and check an upload's progress | Pro |
@@ -75,6 +76,15 @@ For the AI, `take_screenshot` takes these extra options:
 | `look` | A look to apply, such as `"3d"` |
 
 A new tool, `list_windows`, lists the windows your AI can pick from. On the command line: `recordful-mcp screenshot --source window --window Figma` and `recordful-mcp windows` (see [Command line](/docs/ai-agents/cli)).
+
+## Voiceovers
+
+With desktop app 4.1 and recordful-mcp 2.2 or newer, the same switch lets your AI make [AI Voice](/docs/editing/voice) lines. Press **Get voices** in the editor's Voice panel first; your AI never downloads them.
+
+- Ask for it in plain words: "add an intro in Anna's voice, then a line at 0:12 saying the export is ready".
+- `list_voices` gives the eight voices and whether they are downloaded.
+- `generate_voice` takes `text` (up to 5,000 characters), `voice` and `speed`, and saves a WAV. With `at`, it's placed in the project open in the app's editor.
+- Each line spends 1 [AI credit](/docs/pro/ai-credits) per started minute. A cancelled or refused line spends nothing.
 
 ## Desktop recordings
 
