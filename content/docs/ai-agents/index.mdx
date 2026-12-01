@@ -27,7 +27,7 @@ Looking for the AI that edits inside Recordful's editor? That's the [Recordful A
 | Drive the page | Navigate, read the page, click, type, press keys, scroll, wait, screenshot | Free and Pro |
 | Take a screenshot | A Recordful screenshot of the tab (what's showing, or the whole page), opened in the screenshot editor in your usual look, or in 3D or another look when you ask | Free and Pro |
 | Screenshot your computer | With the desktop app: the whole screen, one window or an area, opened in the app's editor | Free and Pro |
-| Narrate | With the desktop app: make a voiceover from text and place it in your open project | Free and Pro (AI credits) |
+| Narrate | Make a voiceover from text: in your open desktop project, or on a cloud video (Pro) | Free and Pro (AI credits) |
 | Share | Upload a recording and return the link | Pro |
 | Understand | Read back what was said (text or VTT) | Pro |
 | Find videos | List your videos and check an upload's progress | Pro |
@@ -85,6 +85,16 @@ With desktop app 4.1 and recordful-mcp 2.2 or newer, the same switch lets your A
 - `list_voices` gives the eight voices and whether they are downloaded, and with desktop app 4.3 the [voices you cloned](/docs/editing/voice#clone-your-voice).
 - `generate_voice` takes `text` (up to 5,000 characters), `voice` and `speed`, and saves a WAV. With `at`, it's placed in the project open in the app's editor.
 - Each line spends 1 [AI credit](/docs/pro/ai-credits) per started minute. A cancelled or refused line spends nothing.
+
+### On cloud videos
+
+For a video on recordful.app, such as one recorded in Chrome and uploaded, your AI uses `add_voice_line` instead. The desktop app isn't needed.
+
+1. Ask for it: "record the export flow, upload it, then add an intro in Anna's voice".
+2. Open the video's edit link. The editor opens on **Voice**, with the lines waiting.
+3. Press **Make now**. The first time, press **Get voices**. The lines are spoken on your computer, and each spends 1 AI credit per started minute.
+
+It needs Pro, like other edits to cloud videos. Reload the editor if it was already open.
 
 ## Desktop recordings
 
