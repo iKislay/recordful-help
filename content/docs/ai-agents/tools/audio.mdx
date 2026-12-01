@@ -86,3 +86,34 @@ Volumes, voice clean-up and EQ, and muted stretches. 5 tools.
 
 
 **Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `volume` (The recording's own sound, 0 to 1), `cameraVolume` (The camera's own sound, 0 to 1), `noiseAndEcho`, `mouthSounds`, `breaths`, `eq` (null until the voice EQ was first set), `muted` (Muted stretches in seconds as the video plays now; index is what unmute_range takes), `viewUrl` (The video's page on recordful.app), `editUrl` (Where the user edits it).
+
+## `add_voice_line`
+
+**Pro.** Changes something. Write a spoken line (an AI voice, English) onto the video's timeline. It is made on your computer: open the video's edit link and press **Make now** in the Voice panel. Until then it is silent. Making it spends 1 [AI credit](/docs/pro/ai-credits) per started minute.
+
+**Parameters**
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `videoId` | string | yes | The video's id (videoId from list_videos). |
+| `expectedVersion` | string | no | The version get_audio or get_timeline gave. |
+| `text` | string | yes | The words to say, up to 5,000 characters. |
+| `voice` | "anna", "charles", "marius", "vera", "george", "eve", "paul", "mary" | yes | Who says it. |
+| `speed` | number | no | 0.8 to 1.3; 1 is the voice's own pace. |
+| `at` | number | yes | Where it starts, in seconds of the video as it plays now. |
+
+**Returns** the same as `get_audio`. Its `voiceLines` say which lines are `made` and which are `waiting_for_editor`.
+
+## `remove_voice_line`
+
+**Pro.** Changes something; can remove or replace what is there. Take one spoken line off the timeline.
+
+**Parameters**
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `videoId` | string | yes | The video's id (videoId from list_videos). |
+| `expectedVersion` | string | no | The version get_audio or get_timeline gave. |
+| `id` | string | yes | The line's id in get_audio's voiceLines. |
+
+**Returns** the same as `get_audio`.
