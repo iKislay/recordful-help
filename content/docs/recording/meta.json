@@ -2,6 +2,7 @@
   "title": "Recording",
   "pages": [
     "modes",
+    "desktop",
     "audio",
     "toolbar",
     "countdown-alarm",
