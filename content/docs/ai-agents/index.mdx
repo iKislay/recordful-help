@@ -24,7 +24,8 @@ Looking for the AI that edits inside Recordful's editor? That's the [Recordful A
 | Goal | How | Plan |
 | --- | --- | --- |
 | Record a feature end to end | Start, pause, resume and stop, with page actions in between | Free and Pro |
-| Drive the page | Navigate, read the page, click, type, press keys, scroll, wait, screenshot | Free and Pro |
+| Drive the page | Navigate, read and search the page, click, hover, type, press keys, scroll, attach files, wait, screenshot | Free and Pro |
+| Hand you a step | Show a note with a **Done** button when something needs you, and wait | Free and Pro |
 | Take a screenshot | A Recordful screenshot of the tab (what's showing, or the whole page), opened in the screenshot editor in your usual look, or in 3D or another look when you ask | Free and Pro |
 | Screenshot your computer | With the desktop app: the whole screen, one window or an area, opened in the app's editor | Free and Pro |
 | Narrate | Make a voiceover from text: in your open desktop project, or on a cloud video (Pro) | Free and Pro (AI credits) |
@@ -32,6 +33,7 @@ Looking for the AI that edits inside Recordful's editor? That's the [Recordful A
 | Understand | Read back what was said (text or VTT) | Pro |
 | Find videos | List your videos and check an upload's progress | Pro |
 | Manage | Rename, set who can watch, organise into folders, check storage, delete | Pro |
+| Edit and check | Cut dead air, crop, zoom on clicks, add voice lines, then look at the video as edited | Pro |
 | Collaborate | Read views, likes and comments; like and comment as you | Pro |
 
 Ask for a screenshot in plain words: "screenshot the pricing page", "take a 3D screenshot of the whole page". The picture never goes back to the AI, so it costs only a few tokens, and the AI's cursor and Stop chip stay out of it. Needs Recordful 4.6.33 and recordful-mcp 0.8.0 or newer.
@@ -58,6 +60,22 @@ On the free plan your AI records as usual and tells you once that links and tran
 ## The one click left
 
 Your AI opens its own tab to work in, so browsing, clicking, typing and screenshots need no click from you. Recording a tab is different: Chrome only lets an extension record a tab after a person has clicked its icon there, and no app can click for you. So when your AI wants to record a tab (tab or tab-area mode), it asks you to click the Recordful icon on that tab once. Screen mode needs no click, but Chrome's screen picker asks what to share.
+
+## When your AI needs you
+
+Some steps only you can do, such as signing in. Your AI shows a note at the bottom of its tab saying what to do, with a **Done** button, and waits. The recording keeps going so your step is in the video. Press **Done** when you've finished, and your AI carries on. While it records, the wait is marked, so it can cut the wait out afterwards.
+
+Things your AI handles itself, with extension 4.15.0 and recordful-mcp 2.3.0 or newer:
+
+- **Buttons that only show on hover**, like a heart on a photo. Your AI hovers them first, as you would, and the hover shows in the video.
+- **Upload buttons.** Your AI attaches the files directly, with no file picker.
+- **Holding on a screen** so viewers can read a result. Clean-up keeps those moments.
+
+## Editing after recording
+
+With Recordful Pro your AI can tidy a recording in the cloud: cut the moments where nothing on screen moves (no transcript needed), crop off the browser bar, zoom on the clicks it made, and add [voice lines](#on-cloud-videos). Then it looks at frames of the video *as edited*, with zooms, crop, background and graphics, to check its work.
+
+Close the editor tab before your AI edits a video you have open. If you leave it open, the editor won't save over your AI's changes: it shows **This video was changed somewhere else** and asks you to reload. Any change you made in that tab after your AI's edit isn't saved.
 
 ## Desktop screenshots
 
@@ -91,10 +109,10 @@ With desktop app 4.1 and recordful-mcp 2.2 or newer, the same switch lets your A
 For a video on recordful.app, such as one recorded in Chrome and uploaded, your AI uses `add_voice_line` instead. The desktop app isn't needed.
 
 1. Ask for it: "record the export flow, upload it, then add an intro in Anna's voice".
-2. Open the video's edit link. The editor opens on **Voice**, with the lines waiting.
-3. Press **Make now**. The first time, press **Get voices**. The lines are spoken on your computer, and each spends 1 AI credit per started minute.
+2. With extension 4.15.0 and recordful-mcp 2.3.0, your AI makes the lines itself: the editor opens in a background tab, speaks them on your computer and saves them. The first time, it downloads the voices (about 120 MB).
+3. Otherwise, open the video's edit link. The editor opens on **Voice**, with the lines waiting. Press **Make now**. The first time, press **Get voices**.
 
-It needs Pro, like other edits to cloud videos. Reload the editor if it was already open.
+Each line spends 1 AI credit per started minute. Your AI can fit a line to end by a set time, change a line's words or voice in place, and see each line's real length once it's made. It needs Pro, like other edits to cloud videos. Reload the editor if it was already open.
 
 ## Desktop recordings
 

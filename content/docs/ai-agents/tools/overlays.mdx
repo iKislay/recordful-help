@@ -31,8 +31,9 @@ Arrows, boxes, highlights and badges; blurs and spotlights; the watermark. 8 too
 | `videoId` | string | yes | The video's id (videoId from list_videos). |
 | `expectedVersion` | string | no | The version list_overlays or get_timeline gave. |
 | `kind` | "arrow", "line", "rect", "ellipse", "highlight", "badge" | yes |  |
-| `start` | number | yes | Where it shows, in seconds of the video as it plays now. |
+| `start` | number | no | Where it shows, in seconds of the video as it plays now. |
 | `end` | number | no | Where it goes, in seconds of the video as it plays now. |
+| `onClick` | integer | no | A recorded click's index in get_mouse_events' clicks: the shape goes round what was clicked (an arrow or line points at it), from the click on, unless from, to or start are given. |
 | `from` | object | no | A box's corner, or where a line or arrow starts, as fractions of the whole recorded picture: x 0 is its left edge and 1 its right, y 0 its top and 1 its bottom; -1 to 2 reaches onto the background. |
 | `to` | object | no | The opposite corner, or where a line ends (an arrow's point), as fractions of the whole recorded picture: x 0 is its left edge and 1 its right, y 0 its top and 1 its bottom; -1 to 2 reaches onto the background. |
 | `color` | string | no | The outline or line colour (a badge's number) as #rrggbb. |

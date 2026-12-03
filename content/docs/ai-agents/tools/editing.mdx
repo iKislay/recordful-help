@@ -9,7 +9,7 @@ Read how a video is edited and change it in one atomic batch. 2 tools.
 
 ## `get_timeline`
 
-**Pro.** Reads only. How a Recordful video is edited, as it plays now: its clips (with speed and where each comes from in the recording), zooms, captions and their style, markers, motion layers, camera layout, frame and background, audio settings, and the edit's version. Every time is in seconds of the edited video, the times apply_video_edits takes. Only the person who recorded it, or the workspace owner, can.
+**Pro.** Reads only. How a Recordful video is edited, as it plays now: its clips (with speed and where each comes from in the recording), zooms, captions and their style, markers, motion layers, camera layout, frame and background (and each clip's own look, which wins over them while it plays), audio settings, and the edit's version. Every time is in seconds of the edited video, the times apply_video_edits takes. Only the person who recorded it, or the workspace owner, can.
 
 **Parameters**
 
@@ -22,7 +22,7 @@ Read how a video is edited and change it in one atomic batch. 2 tools.
 
 ## `apply_video_edits`
 
-**Pro.** Changes something. Apply 1 to 200 edits to a Recordful video in one call, in order, each on the edit the one before left: cut_range, split_clip, reorder_clip, delete_clip, duplicate_clip, set_clip_speed, ramp_speed, set_clip_transition, cut_words, add_zoom, update_zoom, remove_zoom, remove_silences, remove_zooms, generate_auto_zooms, add_shape, update_shape, remove_shape, add_mask, update_mask, remove_mask, set_watermark, remove_captions, set_caption_style, add_captions, update_transcript_words, remove_fillers, set_frame, set_background, set_aspect_ratio, set_camera, set_cursor_effects, set_volumes, set_voice_enhancement, mute_range, unmute_range, make_motion, edit_motion_doc, remove_motion, add_video_effect, edit_video_effect, remove_video_effect, set_camera_background. All or nothing: one invalid operation (invalid_argument names it) and nothing applies. Times are seconds of the video as it plays now (get_timeline), so after a cut_range later times move earlier. Pass expectedVersion from get_timeline to apply only to the edit you read (required with ops that name a clip or zoom by index); edit_conflict means it changed meanwhile (the person may be editing it) and nothing applied: read it again and retry. The recording's files never change, so every edit can be undone in the editor. Only the person who recorded it, or the workspace owner, can.
+**Pro.** Changes something. Apply 1 to 200 edits to a Recordful video in one call, in order, each on the edit the one before left: cut_range, split_clip, reorder_clip, delete_clip, duplicate_clip, set_clip_speed, ramp_speed, set_speed_range, set_crop, copy_clip_look, set_clip_transition, cut_words, add_zoom, update_zoom, remove_zoom, remove_silences, remove_idle, remove_zooms, generate_auto_zooms, add_shape, update_shape, remove_shape, add_mask, update_mask, remove_mask, set_watermark, remove_captions, set_caption_style, add_captions, update_transcript_words, remove_fillers, set_frame, set_background, set_aspect_ratio, set_camera, set_cursor_effects, set_volumes, set_voice_enhancement, mute_range, unmute_range, add_voice_line, update_voice_line, remove_voice_line, make_motion, edit_motion_doc, remove_motion, add_video_effect, edit_video_effect, remove_video_effect, set_camera_background. All or nothing: one invalid operation (invalid_argument names it) and nothing applies. Times are seconds of the video as it plays now (get_timeline), so after a cut_range later times move earlier; zooms, shapes, captions, markers and voice lines are kept on their moment of the recording, so they move with it. Instead of working out shifted times, name markers (fromMarker, toMarker, atMarker) or recorded clicks (onClick), which stay put, and pass dryRun: true to see the resulting timeline first. Pass expectedVersion from get_timeline to apply only to the edit you read (required with ops that name a clip or zoom by index); edit_conflict means it changed meanwhile (the person may be editing it) and nothing applied: read it again and retry. The recording's files never change, so every edit can be undone in the editor. Only the person who recorded it, or the workspace owner, can.
 
 **Parameters**
 
@@ -31,6 +31,7 @@ Read how a video is edited and change it in one atomic batch. 2 tools.
 | `videoId` | string | yes | The video's id (videoId from list_videos). |
 | `operations` | any[] | yes |  |
 | `expectedVersion` | string | no | The version get_timeline gave. Leave out to apply to the edit as it is now. |
+| `dryRun` | boolean | no | true works out the resulting timeline and returns it without saving anything, to check where times land after cuts. |
 
 **Operations** (each item of `operations` is one of these, by `type`; every one also takes an optional `operationId`)
 
@@ -43,6 +44,8 @@ Cut stretches out of the video: one from start to end, or several at once as ran
 | `start` | number | no | Where the cut starts, in seconds of the video as it plays now. |
 | `end` | number | no | Where it ends, in seconds of the video as it plays now. |
 | `ranges` | object[] | no | Several stretches to cut in one go, in place of start and end. |
+| `fromMarker` | integer or string | no | Cut from this marker, in place of start: markers stay on their moment through earlier cuts. |
+| `toMarker` | integer or string | no | Cut to this marker, in place of end. |
 
 #### `split_clip`
 
@@ -96,6 +99,36 @@ Speed up a stretch smoothly and back down: from start to end (seconds as played,
 | `end` | number | yes | Where it ends. |
 | `top` | number | yes | How many times as fast at its fastest, like 4. |
 
+#### `set_speed_range`
+
+Play the stretch from start to end (seconds as played) at speed, 0.25 to 24 times as recorded: it is split off into clips of its own, with no indexes to work out. Sped-up clips play without sound.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `start` | number | no | Where the stretch starts, in seconds of the video as it plays now. |
+| `end` | number | no | Where it ends, in seconds of the video as it plays now. |
+| `fromMarker` | integer or string | no | In place of start. |
+| `toMarker` | integer or string | no | In place of end. |
+| `speed` | number | yes | How many times as fast, 0.25 to 24; 1 is as recorded. |
+
+#### `set_crop`
+
+Crop the recorded picture to box, fractions of the whole picture (x, y its top-left corner; null shows all of it). With no clip it is the video's crop, which clips with a crop of their own (get_timeline's frame.clipsWithOwnLook) keep ignoring; clip "all" also drops their own crops; a clip index crops that clip alone. To cut off a browser's toolbar in a window recording: snapshot() gives window.toolbarHeight and window.outerHeight, so y = toolbarHeight / outerHeight and height = 1 - y (on a screen recording, measure against the screen instead).
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `box` | object or null | yes | What to keep, as fractions of the recorded picture; width and height at least 0.05. |
+| `clip` | integer or "all" | no | Leave out for the video's crop, "all" for every clip, or a clip index. |
+
+#### `copy_clip_look`
+
+Give clips the look clip from has (its background, padding, inset, corners, shadow and crop), to every clip or the indexes in to. A from with no look of its own puts them back on the video's frame.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | integer | yes | The clip whose look is copied: its index in list_clips or get_timeline, from 0. |
+| `to` | integer[] | no | Clip indexes to give it; default every clip. |
+
 #### `set_clip_transition`
 
 How the cut into a clip plays: "cut" straight on, "fade" through black, "crossfade" from the clip before, "wipe" or "glitch" over it, or "default" to follow the video's fades. Not on the first clip.
@@ -115,12 +148,15 @@ Cut words out of the video by their index in the transcript (get_transcript with
 
 #### `add_zoom`
 
-Zoom in for a stretch. Without x and y it follows the pointer where its path was recorded, else it closes in on the middle. Fails if a zoom is already there.
+Zoom in for a stretch. Without x and y it follows the pointer where its path was recorded, else it closes in on the middle. Fails if a zoom is already there. onClick places it on a recorded click (get_mouse_events' clicks): starting 0.4 s before it, closing in on what was clicked through the crop and padding, so no coordinates are needed; atMarker starts it at a marker. Both stay right through earlier cuts.
 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `start` | number | yes | Where the zoom starts, in seconds of the video as it plays now. |
-| `end` | number | yes | Where it ends, in seconds of the video as it plays now. |
+| `start` | number | no | Where the zoom starts, in seconds of the video as it plays now. |
+| `end` | number | no | Where it ends, in seconds of the video as it plays now. |
+| `onClick` | integer | no | A recorded click's index in get_mouse_events' clicks, in place of start, x and y. |
+| `atMarker` | integer or string | no | Start at this marker, in place of start. |
+| `duration` | number | no | How long it lasts with onClick or atMarker, in seconds (default 2.5). |
 | `scale` | number or null | no | How many times closer, 1.1 to 4. null is the video's usual depth (zoomDepth). |
 | `follow` | boolean | no | true keeps the pointer in view as it moves; only where its path was recorded. |
 | `x` | number | no | What a fixed zoom closes in on, across: 0 is the left edge, 1 the right. |
@@ -161,6 +197,16 @@ Shorten every silence of minSeconds or more to keepSeconds, the way the editor's
 | `minSeconds` | number | yes | Shortest silence to cut, 0.8 to 60 seconds; the editor uses 1. |
 | `keepSeconds` | number | no | How much of each silence to keep, in seconds (default 0.4). |
 
+#### `remove_idle`
+
+Cut the dead air out of a screen recording with or without speech: every stretch of minSeconds or more where nothing on screen changes, shortened to keepSeconds. Clicks, hold markers (hold(ms) while recording) and protect are never cut. Found from the picture itself, so it needs no transcript; the first time, the remove_idle tool finds the still stretches (up to a few minutes). Cuts are ordinary cuts: undo them in the editor.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `minSeconds` | number | no | Shortest still stretch to cut, in seconds (default 2). |
+| `keepSeconds` | number | no | How much of each to keep, in seconds (default 0.5). |
+| `protect` | object[] | no | Stretches never to cut, such as a moment to hold on. |
+
 #### `remove_zooms`
 
 Take every zoom out of the video.
@@ -184,8 +230,9 @@ Lay a shape over the picture for a while, as the editor's Shapes panel does: an 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `kind` | "arrow", "line", "rect", "ellipse", "highlight", "badge" | yes |  |
-| `start` | number | yes | Where it shows, in seconds of the video as it plays now. |
+| `start` | number | no | Where it shows, in seconds of the video as it plays now. |
 | `end` | number | no | Where it goes, in seconds of the video as it plays now. |
+| `onClick` | integer | no | A recorded click's index in get_mouse_events' clicks: the shape goes round what was clicked (an arrow or line points at it), from the click on, unless from, to or start are given. |
 | `from` | object | no | A box's corner, or where a line or arrow starts, as fractions of the whole recorded picture: x 0 is its left edge and 1 its right, y 0 its top and 1 its bottom; -1 to 2 reaches onto the background. |
 | `to` | object | no | The opposite corner, or where a line ends (an arrow's point), as fractions of the whole recorded picture: x 0 is its left edge and 1 its right, y 0 its top and 1 its bottom; -1 to 2 reaches onto the background. |
 | `color` | string | no | The outline or line colour (a badge's number) as #rrggbb. |
@@ -416,9 +463,42 @@ Take one muted stretch off, named by its index in get_audio's muted.
 | --- | --- | --- | --- |
 | `index` | integer | yes | The muted stretch's index in get_audio, from 0. |
 
+#### `add_voice_line`
+
+Write a spoken line (an AI voice, English) onto the video's timeline, from a moment, over no other line. It is made in the user's browser, not here: with recordful-mcp and the Chrome extension, make_voice_lines makes the waiting lines without the user; otherwise tell the user to open editUrl, where the Voice panel opens on the waiting lines, and press Make now (the first time it offers the voices' 120 MB download). Until then it is silent; get_audio says which lines wait, their real lengths once made, and any overlaps. Lines move with cuts. fitEnd picks the speed so it ends in time. Making it spends the user's AI credits, one per started minute, so confirm the words with them first. One line per section of a longer script, with a little room between them, since the length is estimated until it is made. update_voice_line changes one in place.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `text` | string | yes | The words to say. |
+| `voice` | "anna", "charles", "marius", "vera", "george", "eve", "paul", "mary" | yes | anna: clear and friendly; charles: calm, steady; marius: warm, easy-going; vera: bright and quick; george: deep, unhurried; eve: soft, close; paul: crisp, newsreader; mary: relaxed, natural. |
+| `speed` | number | no | 0.8 to 1.3; 1, the usual, is the voice's own pace. |
+| `at` | number | yes | Where it starts, in seconds of the video as it plays now. |
+| `fitEnd` | number | no | Where it must have finished, in place of speed: the speed is picked (0.8 to 1.3) so the estimated length fits, in seconds of the video as it plays now. |
+
+#### `update_voice_line`
+
+Change one spoken line in place, named by its id in get_audio's voiceLines: its words, voice or speed (it then waits to be made again, which spends credits once more), or only where it starts (at), which keeps the made sound. Its id changes when its words, voice or speed do; going back to a take made in the last day finds its sound again at no cost.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | string | yes | The line's id in get_audio. |
+| `text` | string | no |  |
+| `voice` | "anna", "charles", "marius", "vera", "george", "eve", "paul", "mary" | no |  |
+| `speed` | number | no |  |
+| `at` | number | no | Where it starts now, in seconds of the video as it plays now. |
+| `fitEnd` | number | no | Where it must have finished, in place of speed, in seconds of the video as it plays now. |
+
+#### `remove_voice_line`
+
+Take one spoken line off the timeline, named by its id in get_audio's voiceLines.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | string | yes | The line's id in get_audio. |
+
 #### `make_motion`
 
-Make a graphic from motion document commands and put it on the video as a motion layer from start to end (it runs longer if its parts need it). Times inside commands are seconds from the layer's start: a word said at 12.4 s in a layer starting at 11.9 s is at 0.5. Graphic commands (x, y, sizes in canvas pixels; the canvas is the video's shape, its size in list_motion; colours #rrggbb): - add_chart &#123;type: bar|column|line|area|pie|donut|stat|progress|comparison, items:[&#123;label, value&#125;], title?, highlight? (label; null for none), format? &#123;prefix, suffix, decimals&#125;, accent?, theme? dark|light, background? (false floats it over the video), steps?&#125; - add_diagram &#123;type: flowchart|pipeline|timeline|cycle, text: "Record -> Trim -> Share" (flowchart: "Valid? -yes-> Save" labels an arrow, one chain a line), title?, accent?, background?, steps?&#125; - add_title &#123;text, style: slam|knockout|glitch|neon|gold|tilt, x?, y?, color?&#125;. Knockout letters are filled with the video: pass blend "knockout". glitch tears it with red and cyan copies, neon glows in color and flickers on, gold is metal letters, tilt flies in tilted back in 3D. - add_kinetic_words &#123;words:[&#123;text, at&#125;], color?, background? (a colour behind them)&#125;: words that land one at a time round the speaker. - add_hud &#123;text? ("REC"), label?, color?, grid?, scan?&#125;: corner ticks and a status line over the picture. - add_slide &#123;title, points? (up to 6), theme?: dark|light|brand, accent?, step?&#125;: an animated slide, points coming in one by one; time step to when each is said. - add_moving_shot &#123;src (a screenshot data URL the person gave), move?: tilt|pan|zoom|float, focus?: [x, y] fractions, background?&#125;: a still made into a moving product shot. - add_animated_background &#123;style: aurora|blobs|grid, colors?: [ground, one, two]&#125;: a background that keeps moving, for b-roll; put it first. - add_glass &#123;text?, x?, y?, width?, height?, tint?&#125;: a liquid-glass card the video shows through. - add_brand_wipe &#123;color?, accent?, logo? (data URL), direction?: left|right|up|down&#125;: two panels in the brand's colours sweep over a cut; centre it on the cut. - add_before_after &#123;before, after (data URLs of pictures the person gave), labels?: [a, b]&#125;: the after picture wipes across the before one. - An image layer takes feather (pixels) to fade its edges into the video. - add_slideshow &#123;photos: [data URLs the person gave], each? (seconds), drift? (Ken Burns, on), captions?&#125;: photos crossfading, each slowly zooming and drifting; music goes under it from the Audio panel. - add_arrow &#123;from:[x,y], to:[x,y], label?, curve?, color?&#125;; add_highlight &#123;x, y, width?, height?, shape: circle|box, label?, dim?&#125;: point at or circle something on screen. - add_icon &#123;name (a lucide icon, see list_motion_options), x?, y?, size?, color?, in?&#125;; add_illustration &#123;parts:[icon names], highlight?&#125;; add_logo &#123;text, style?&#125;. - Low level: add_layer &#123;layer:&#123;type: text|shape|path|image|group, ...&#125;&#125;, update_layer &#123;id, set&#125;, remove_layer &#123;id&#125;, add_keyframes &#123;id, property, keyframes:[&#123;t, v&#125;]&#125;, animate_text, add_effect, set_canvas &#123;background&#125;. Charts and diagrams sit on a full-frame card that hides the video unless background is false. steps lands each bar or diagram node on the word that names it: one time per item, in order, seconds from the layer's start. When the items are said, always pass steps. The canvas is 1920 by 1080. To point at something on screen, see it first with get_video_frame (its pixels times 1920 / its width are canvas pixels, taking the recording as filling the canvas). The speaker's head can't be found here, so a title with depth behind and no x, y sits a third of the way down; a behind title shows once the editor has prepared the camera's cut-out, the next time the video is opened in it. Chrome plays it at once; for Safari and Firefox viewers the editor bakes it into pictures the next time the video is opened in it on recordful.app.
+Make a graphic from motion document commands and put it on the video as a motion layer from start to end (it runs longer if its parts need it). Times inside commands are seconds from the layer's start: a word said at 12.4 s in a layer starting at 11.9 s is at 0.5. It floats over the video, which stays in view around and behind it, unless background is set: then it covers the whole picture (b-roll, a title card) for its length. Look at the result before moving on (see_edit through recordful-mcp, or the editor's preview). Graphic commands (x, y, sizes in canvas pixels; the canvas is the video's shape, its size in list_motion; colours #rrggbb): - add_chart &#123;type: bar|column|line|area|pie|donut|stat|progress|comparison, items:[&#123;label, value&#125;], title?, highlight? (label; null for none), format? &#123;prefix, suffix, decimals&#125;, accent?, theme? dark|light, background? (false floats it over the video), steps?&#125; - add_diagram &#123;type: flowchart|pipeline|timeline|cycle, text: "Record -> Trim -> Share" (flowchart: "Valid? -yes-> Save" labels an arrow, one chain a line), title?, accent?, background?, steps?&#125; - add_title &#123;text, style: slam|knockout|glitch|neon|gold|tilt, x?, y?, color?&#125;. Knockout letters are filled with the video: pass blend "knockout". glitch tears it with red and cyan copies, neon glows in color and flickers on, gold is metal letters, tilt flies in tilted back in 3D. - add_kinetic_words &#123;words:[&#123;text, at&#125;], color?, background? (a colour behind them)&#125;: words that land one at a time round the speaker. - add_hud &#123;text? ("REC"), label?, color?, grid?, scan?&#125;: corner ticks and a status line over the picture. - add_slide &#123;title, points? (up to 6), theme?: dark|light|brand, accent?, step?&#125;: an animated slide, points coming in one by one; time step to when each is said. - add_moving_shot &#123;src (a screenshot data URL the person gave), move?: tilt|pan|zoom|float, focus?: [x, y] fractions, background?&#125;: a still made into a moving product shot. - add_animated_background &#123;style: aurora|blobs|grid, colors?: [ground, one, two]&#125;: a background that keeps moving, for b-roll; put it first. - add_glass &#123;text?, x?, y?, width?, height?, tint?&#125;: a liquid-glass card the video shows through. - add_brand_wipe &#123;color?, accent?, logo? (data URL), direction?: left|right|up|down&#125;: two panels in the brand's colours sweep over a cut; centre it on the cut. - add_before_after &#123;before, after (data URLs of pictures the person gave), labels?: [a, b]&#125;: the after picture wipes across the before one. - An image layer takes feather (pixels) to fade its edges into the video. - add_slideshow &#123;photos: [data URLs the person gave], each? (seconds), drift? (Ken Burns, on), captions?&#125;: photos crossfading, each slowly zooming and drifting; music goes under it from the Audio panel. - add_arrow &#123;from:[x,y], to:[x,y], label?, curve?, color?&#125;; add_highlight &#123;x, y, width?, height?, shape: circle|box, label?, dim?&#125;: point at or circle something on screen. - add_icon &#123;name (a lucide icon, see list_motion_options), x?, y?, size?, color?, in?&#125;; add_illustration &#123;parts:[icon names], highlight?&#125;; add_logo &#123;text, style?&#125;. - Low level: add_layer &#123;layer:&#123;type: text|shape|path|image|group, ...&#125;&#125;, update_layer &#123;id, set&#125;, remove_layer &#123;id&#125;, add_keyframes &#123;id, property, keyframes:[&#123;t, v&#125;]&#125;, animate_text, add_effect, set_canvas &#123;background&#125;. Charts and diagrams sit on a full-frame card that hides the video unless background is false. steps lands each bar or diagram node on the word that names it: one time per item, in order, seconds from the layer's start. When the items are said, always pass steps. The canvas is 1920 by 1080. To point at something on screen, see it first with get_video_frame (its pixels times 1920 / its width are canvas pixels, taking the recording as filling the canvas). The speaker's head can't be found here, so a title with depth behind and no x, y sits a third of the way down; a behind title shows once the editor has prepared the camera's cut-out, the next time the video is opened in it. Chrome plays it at once; for Safari and Firefox viewers the editor bakes it into pictures the next time the video is opened in it on recordful.app.
 
 | Parameter | Type | Required | What it is |
 | --- | --- | --- | --- |
@@ -494,4 +574,4 @@ Change what shows behind the person in the camera, for the whole video, with no 
 | `picture` | integer | no | For image: which of the editor's pictures, 1 to 12. |
 
 
-**Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `applied` (How many operations applied: all of them), `timeline`, `viewUrl` (The video's page on recordful.app), `editUrl` (Where the user edits it).
+**Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `applied` (How many operations applied: all of them, or 0 on a dry run), `dryRun` (true: nothing was saved; the timeline is what it would be), `timeline`, `viewUrl` (The video's page on recordful.app), `editUrl` (Where the user edits it).
