@@ -22,7 +22,7 @@ Add, change and remove zooms, or make them from the recorded clicks. 6 tools.
 
 ## `add_zoom`
 
-**Pro.** Changes something. Zoom in for a stretch. Without x and y it follows the pointer where its path was recorded, else it closes in on the middle. Fails if a zoom is already there. Times are seconds of the video as it plays now. Pass expectedVersion to apply only to the edit you read; edit_conflict means the edit changed meanwhile and nothing applied: list again and retry. Only the person who recorded it, or the workspace owner, can.
+**Pro.** Changes something. Zoom in for a stretch. Without x and y it follows the pointer where its path was recorded, else it closes in on the middle. Fails if a zoom is already there. onClick places it on a recorded click (get_mouse_events' clicks): starting 0.4 s before it, closing in on what was clicked through the crop and padding, so no coordinates are needed; atMarker starts it at a marker. Both stay right through earlier cuts. Times are seconds of the video as it plays now. Pass expectedVersion to apply only to the edit you read; edit_conflict means the edit changed meanwhile and nothing applied: list again and retry. Only the person who recorded it, or the workspace owner, can.
 
 **Parameters**
 
@@ -30,8 +30,11 @@ Add, change and remove zooms, or make them from the recorded clicks. 6 tools.
 | --- | --- | --- | --- |
 | `videoId` | string | yes | The video's id (videoId from list_videos). |
 | `expectedVersion` | string | no | The version list_zooms or get_timeline gave. |
-| `start` | number | yes | Where the zoom starts, in seconds of the video as it plays now. |
-| `end` | number | yes | Where it ends, in seconds of the video as it plays now. |
+| `start` | number | no | Where the zoom starts, in seconds of the video as it plays now. |
+| `end` | number | no | Where it ends, in seconds of the video as it plays now. |
+| `onClick` | integer | no | A recorded click's index in get_mouse_events' clicks, in place of start, x and y. |
+| `atMarker` | integer or string | no | Start at this marker, in place of start. |
+| `duration` | number | no | How long it lasts with onClick or atMarker, in seconds (default 2.5). |
 | `scale` | number or null | no | How many times closer, 1.1 to 4. null is the video's usual depth (zoomDepth). |
 | `follow` | boolean | no | true keeps the pointer in view as it moves; only where its path was recorded. |
 | `x` | number | no | What a fixed zoom closes in on, across: 0 is the left edge, 1 the right. |

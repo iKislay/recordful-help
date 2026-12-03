@@ -9,7 +9,7 @@ Look at a video before editing it: frames, a storyboard, where the pointer went,
 
 ## `get_storyboard`
 
-**Pro.** Reads only. 16 evenly spaced pictures of a Recordful video (or of start to end) as one 4 by 4 contact sheet, read left to right and top to bottom, with the time of each. The screen recording as recorded, before background, zoom and camera. The first call may answer not_ready while the pictures are taken: call again after retryAfterSeconds. Then get_video_frame looks closer at one moment.
+**Pro.** Reads only. 16 evenly spaced pictures of a Recordful video (or of start to end) as one 4 by 4 contact sheet, read left to right and top to bottom, with the time of each. The screen recording as recorded, before background, zoom and camera. The call waits while the pictures are taken; only a slow one answers not_ready: call again after retryAfterSeconds. Then get_video_frame looks closer at one moment.
 
 **Parameters**
 
@@ -24,7 +24,7 @@ Look at a video before editing it: frames, a storyboard, where the pointer went,
 
 ## `get_video_frame`
 
-**Pro.** Reads only. A picture of a Recordful video at one moment, as a JPEG at most 1280 px wide: what the screen recording shows then, before the edit's background, zoom and camera are drawn over it. The first call for a moment may answer not_ready while the picture is taken: call again after retryAfterSeconds. Use get_storyboard first to find the moment.
+**Pro.** Reads only. A picture of a Recordful video at one moment, as a JPEG at most 1280 px wide: what the screen recording shows then, before the edit's background, zoom and camera are drawn over it. The call waits while the picture is taken (usually 5 to 30 seconds); only a slow one answers not_ready: call again after retryAfterSeconds. Use get_storyboard first to find the moment.
 
 **Parameters**
 
@@ -38,7 +38,7 @@ Look at a video before editing it: frames, a storyboard, where the pointer went,
 
 ## `get_mouse_events`
 
-**Pro.** Reads only. Where the pointer moved and clicked while a Recordful video was recorded, as the video plays now (cut parts left out): &#123; time, type: "click" | "move", x, y &#125;, with x and y as fractions of the recorded picture (0 to 1, a little outside for a window's edge). Up to 2000 in order; truncated means there are more, so narrow start and end. Recordings made before the pointer's path was kept have clicks only, and camera-only ones have none.
+**Pro.** Reads only. Where the pointer moved and clicked while a Recordful video was recorded, as the video plays now (cut parts left out): &#123; time, type: "click" | "move", x, y &#125;, with x and y as fractions of the recorded picture (0 to 1, a little outside for a window's edge). Up to 2000 in order; truncated means there are more, so narrow start and end. Recordings made before the pointer's path was kept have clicks only, and camera-only ones have none. clicks numbers each recorded click with the control it hit: pass its index as add_zoom's or add_shape's onClick to place them on it.
 
 **Parameters**
 
@@ -49,7 +49,7 @@ Look at a video before editing it: frames, a storyboard, where the pointer went,
 | `end` | number | no | To (default the end), in seconds of the video as it plays now. |
 
 
-**Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `start`, `end`, `events`, `truncated`.
+**Returns** `videoId`, `version` (The edit's version. Pass it as expectedVersion to apply edits only to the edit you read), `start`, `end`, `events`, `truncated`, `clicks` (The recorded clicks of the first take that still play, numbered).
 
 ## `get_live_preview_link`
 
