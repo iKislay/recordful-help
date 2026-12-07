@@ -5,5 +5,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // help.recordful.app is this Worker (Cloudflare manages the DNS record).
+  "workers_dev": true,
+  "routes": [{ "pattern": "help.recordful.app", "custom_domain": true }],
   "observability": { "enabled": true }
 }
