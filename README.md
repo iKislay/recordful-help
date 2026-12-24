@@ -17,13 +17,16 @@ npm install
 npm run dev        # http://localhost:3001 (3000 is recordful-ee)
 ```
 
-## Deploy (Vercel, subdomain)
+## Deploy (Cloudflare Workers)
 
-1. New Vercel project from this folder, framework preset Next.js.
-2. Add custom domain `help.recordful.app` (DNS: CNAME to `cname.vercel-dns.com`).
-3. No env vars needed. `middleware.ts` redirects every legacy in-extension
-   help URL (old `/getting-started/<id>/<slug>/<id>` shape) to clean
-   `/docs/*` slugs, so the shipped extension keeps working with zero changes.
+```bash
+npm run deploy     # builds with OpenNext, deploys, then pings IndexNow
+```
+
+A push does not deploy. No env vars needed; the domain is in `wrangler.jsonc`.
+`proxy.ts` redirects every legacy in-extension help URL (old
+`/getting-started/<id>/<slug>/<id>` shape) to clean `/docs/*` slugs, so the
+shipped extension keeps working with zero changes.
 
 Deploy before submitting the Chrome Web Store listing: the extension links
 to `help.recordful.app/*` in 9 places and reviewers open them.

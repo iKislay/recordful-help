@@ -29,7 +29,7 @@ const unknown = covered.filter((n) => !tools[n]);
 if (missing.length || unknown.length) throw new Error(`missing ${missing} unknown ${unknown}`);
 
 const PRO = /^Recordful Pro only\.\s*/;
-const esc = (s = "") => s.replace(/\|/g, "\|").replace(/\n+/g, " ").replace(/</g, "&lt;").replace(/{/g, "&#123;").replace(/}/g, "&#125;");
+const esc = (s = "") => s.replace(/\|/g, "\\|").replace(/\n+/g, " ").replace(/</g, "&lt;").replace(/{/g, "&#123;").replace(/}/g, "&#125;");
 const typeOf = (s) => {
   if (!s) return "any";
   if (s.anyOf) return s.anyOf.map(typeOf).join(" or ");
